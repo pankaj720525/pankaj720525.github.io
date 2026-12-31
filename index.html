@@ -80,6 +80,13 @@ body.night #t::-moz-range-thumb{background:radial-gradient(circle at 72% 32%,var
 #ticks i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
 #tools{display:flex;gap:2px;padding-left:8px;border-left:1px solid var(--line)}
 #tools .b{padding:0 11px}#all{display:none}
+#tools #tour{background:var(--acc);color:var(--accink);padding:0 15px;margin-right:4px}#tools #tour:hover{filter:brightness(1.12)}
+#tourbar{display:none;position:relative;width:min(620px,100%);background:var(--bg);border-radius:14px;padding:12px 10px 10px 18px;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;box-shadow:0 1px 3px #0003,0 10px 34px #00000038}
+body.tour #tourbar{display:flex}body.tour #row,body.tour #day{display:none}
+#tprog{position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}#tprog::after{content:"";position:absolute;inset:0;background:var(--acc);transform-origin:0 0;transform:scaleX(var(--p,0))}
+#tname{display:block;font-size:19px;line-height:1.25;font-weight:600}#tnext{display:block;font-size:13.5px;color:var(--mut);line-height:1.35}
+#tbtns{display:flex;gap:4px;flex:none}#tbtns .b{min-width:44px;min-height:44px;padding:0 10px}#tbtns .b:disabled{opacity:.4;cursor:default}
+#thold[aria-pressed]{background:var(--acc);color:var(--accink)}#thold .i{fill:currentColor;stroke:none}#thold .p1,#thold[aria-pressed=true] .p2{display:none}#thold[aria-pressed=true] .p1{display:block}
 #walkbar{display:none;width:100%;justify-content:space-between;align-items:flex-end;gap:12px}
 body.walk #walkbar{display:flex}body.walk #row,body.walk #day{display:none}
 #stick{flex:none;touch-action:none;width:104px;height:104px;border-radius:50%;background:var(--bg);opacity:.9;position:relative;box-shadow:inset 0 0 0 2px var(--line),0 4px 18px #0004}
@@ -99,6 +106,8 @@ body.walk #walkbar{display:flex}body.walk #row,body.walk #day{display:none}
  #day{width:100%;border-radius:18px 18px 0 0;padding:12px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
  #all{display:inline-flex}
  #walkbar{padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+ #day{position:relative}#tools #tour{position:absolute;left:50%;bottom:calc(100% + 12px);margin:0;transform:translateX(-50%);flex-direction:row;gap:8px;min-height:46px;padding:0 20px;border-radius:23px;font-size:15.5px;box-shadow:0 1px 3px #0004,0 6px 20px #0005}#tools #tour:active{transform:translateX(-50%) scale(.97)}
+ #tourbar{width:100%;border-radius:18px 18px 0 0;padding:14px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 }
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @media(max-width:940px){#day{grid-template-columns:auto minmax(0,1fr) auto;row-gap:8px}#play{order:3;width:44px;padding:0;border-radius:50%}#play span{display:none}#strip{order:2}
@@ -107,6 +116,7 @@ body.walk #walkbar{display:flex}body.walk #row,body.walk #day{display:none}
 @media(max-width:420px){#strip{margin:0 12px}#day{column-gap:4px}#ticks em{display:none}#walkbar{flex-wrap:wrap}#walkbar p{order:-1;flex:1 0 100%}}
 @media(min-width:421px){#ticks u{display:none}}#ticks em{font-style:normal}#ticks u{text-decoration:none}
 @media(max-height:520px) and (min-width:641px){#day{grid-template-columns:auto auto minmax(0,1fr) auto;padding-top:6px;padding-bottom:max(4px,env(safe-area-inset-bottom))}#play{order:0}#tools{order:4;grid-column:auto;border-top:0;padding:0;grid-template-columns:repeat(4,68px)}#row #places{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#sheet{max-height:88vh}}
+@media(max-width:560px){#tourbar{flex-direction:column;align-items:stretch;gap:8px;text-align:center}#tbtns{justify-content:center;gap:10px}#tbtns .b{min-width:56px}}
 @media(max-width:350px){#exit{padding:0 10px;gap:5px}}
 @media(pointer:coarse),(max-width:940px),(max-height:520px){.b,#panel .o{min-height:44px}#panel .sw{width:44px;height:44px}}
 @media(max-width:480px){header p{font-size:13px;line-height:1.4}#clock{flex:none}}
@@ -117,8 +127,9 @@ body.walk #walkbar{display:flex}body.walk #row,body.walk #day{display:none}
     <button class="b" id="live" aria-pressed="true" aria-label="Live time">Live</button>
     <button class="b" id="play" aria-pressed="false" aria-label="Play a day"><svg class="i p1" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.8-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg><svg class="i p2" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg><span>Play a day</span></button>
     <div id="strip"><canvas id="sky"></canvas><input id="t" type="range" min="0" max="1439" step="1" aria-label="Time of day in Fifad"><div id="ticks"></div></div>
-    <div id="tools"><button class="b" id="all" aria-expanded="false" aria-controls="places"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s6.8-6 6.8-11.2a6.8 6.8 0 0 0-13.6 0C5.2 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span>Places</span></button><button class="b" id="walk"><svg class="i" viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9"/><path d="M12.5 8.5 11 14l3.2 2.8L15.5 21M11 14l-1.2 3.2L7 20.5M12.5 8.5 8.8 10.3 8 13.5M12.5 8.5l2.7 3.3 2.8.8"/></svg><span>Walk</span></button><button class="b" id="match" aria-label="Match my village"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19 4 20zM14.2 6.6l3.2 3.2"/></svg><span>Match<span class="w"> my village</span></span></button><button class="b" id="info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.7v.1"/></svg><span>About</span></button></div>
+    <div id="tools"><button class="b" id="tour"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.6"/><path d="M8.8 19h8.4a3.5 3.5 0 0 0 0-7H6.8a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="2.6"/></svg><span>Start Journey</span></button><button class="b" id="all" aria-expanded="false" aria-controls="places"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s6.8-6 6.8-11.2a6.8 6.8 0 0 0-13.6 0C5.2 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span>Places</span></button><button class="b" id="walk"><svg class="i" viewBox="0 0 24 24"><circle cx="13" cy="4.2" r="1.9"/><path d="M12.5 8.5 11 14l3.2 2.8L15.5 21M11 14l-1.2 3.2L7 20.5M12.5 8.5 8.8 10.3 8 13.5M12.5 8.5l2.7 3.3 2.8.8"/></svg><span>Walk</span></button><button class="b" id="match" aria-label="Match my village"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19 4 20zM14.2 6.6l3.2 3.2"/></svg><span>Match<span class="w"> my village</span></span></button><button class="b" id="info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.7v.1"/></svg><span>About</span></button></div>
   </div>
+  <div id="tourbar" role="group" aria-label="Journey through the village"><i id="tprog"></i><div id="tinfo"><b id="tname" role="status"></b><span id="tnext"></span></div><div id="tbtns"><button class="b" id="tprev" aria-label="Previous place"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button class="b" id="thold" aria-pressed="false" aria-label="Pause the journey"><svg class="i p1" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.8-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg><svg class="i p2" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button><button class="b" id="tfwd" aria-label="Next place"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button><button class="b" id="tend"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span>End</span></button></div></div>
   <div id="walkbar"><div id="stick" aria-label="Move"></div><p>Drag to look around. Walk with the pad or W A S D.</p><button class="b" id="exit"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg><span>Back to the sky</span></button></div>
 </footer>
 
