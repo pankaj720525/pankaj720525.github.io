@@ -115,6 +115,10 @@ comp.addPass(new RenderPass(scene,cam));if(!small)comp.addPass(new Contact());co
 const sun=new THREE.DirectionalLight('#fff',3),hemi=new THREE.HemisphereLight('#fff','#888',1);
 sun.castShadow=true;sun.shadow.mapSize.setScalar(small?2048:4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.35;sun.shadow.camera.near=10;sun.shadow.camera.far=4200;
 scene.add(sun,sun.target,hemi);
+// graphics programs are prepared by the browser side by side while the village is built; drawing straight away would prepare them one after another, which takes several times as long
+const warm=()=>{scene.traverse(o=>{if(o.isInstancedMesh&&!o.instanceColor&&o.material===K.house.bmat)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count*3).fill(1),3)}); // a white tint lets every copied object share one program
+ renderer.setRenderTarget(comp.readBuffer);renderer.compile(scene,cam);renderer.setRenderTarget(null)};
+async function ready(show){warm();const t0=performance.now();for(;;){const P=renderer.info.programs,n=P.filter(p=>p.isReady()).length;show(n/P.length);if(n===P.length||performance.now()-t0>9e4)return;await new Promise(r=>setTimeout(r,60))}}
 
 // ---------------------------------------------------------------- shared shader code
 const htex=new THREE.DataTexture(Uint16Array.from(HT,v=>THREE.DataUtils.toHalfFloat(v)),nx,ny,THREE.RedFormat,THREE.HalfFloatType);
@@ -349,7 +353,7 @@ const town=new THREE.Group();scene.add(town);
 {let i=0;for(const c of chunks.values()){if(c.b.length){const g=new G();c.b.forEach(b=>baseB(g,b));c.m=new THREE.Mesh(g.geo(),bmat);c.m.castShadow=c.m.receiveShadow=true;town.add(c.m)}if(++i%12===0){say('Raising the houses',38+i/chunks.size*32);await breathe()}}}
 
 // ---------------------------------------------------------------- village square, bridge, bus stop
-say('Building the village square',74);await breathe();
+say('Building the village square',74);warm();await breathe();
 const STONE=rgb('#e9e2d2'),STONE2=rgb('#f3ede0'),GOLD=rgb('#e0a83a'),CREAM=rgb('#efe2bf'),SAF=rgb('#d9622b');
 const LMK=new G(),part=p=>[0,0,0,p];const flag=[],boards=[],HARD=[];
 function mkTemple(g,X_,Y_,Z_,A_,s,STONE,SAF){const STONE2=mul(STONE,1.05),P=part(97),bz=5;g.at(X_,Y_,Z_,A_,s);
@@ -503,7 +507,7 @@ function stream(p,h){ // at most one build per call
   if(job){job();ch=true}return ch}
 
 // ---------------------------------------------------------------- traffic, train, people, kites
-say('Starting the traffic',92);await breathe();_s=4242;
+say('Starting the traffic',92);warm();await breathe();_s=4242;
 const wheel=(g,x,z,r,w=.18)=>{for(const s of[-1,1]){const k=[];for(let i=0;i<10;i++){const a=i/10*6.283;k.push([x+Math.cos(a)*r,r+Math.sin(a)*r,z+s*w/2])}for(let i=1;i<9;i++)g.quad(k[0],k[i],k[i+1],k[i+1],[0,0,s],BLACK)}for(let i=0;i<10;i++){const a=i/10*6.283,b=(i+1)/10*6.283;g.quad([x+Math.cos(a)*r,r+Math.sin(a)*r,z-w/2],[x+Math.cos(b)*r,r+Math.sin(b)*r,z-w/2],[x+Math.cos(b)*r,r+Math.sin(b)*r,z+w/2],[x+Math.cos(a)*r,r+Math.sin(a)*r,z+w/2],[Math.cos(a),Math.sin(a),0],BLACK)}};
 const GLS=rgb('#1c262c'),WH=[250,250,250];
 const slab=(g,x0_,x1,y0_,y1,w,tx0,tx1,tw,c)=>{ // tapered body along x
@@ -887,7 +891,7 @@ for(const k in ED.p)place(k);refresh(Object.keys(ED.h));
 let first=true;
 if(location.hash==='#test'){window.__r={K,traffic,ppl,SIT,fleets,fine,chunks,routes,along,rh,THREE,sun,U,get PR(){return PR},pickAt,show,put,get ED(){return ED},byKey,blds,cam,ctl,PL,posOf,go,frame,scene,renderer,at,startWalk,endWalk,startTour,endTour,toStop,STOPS,STAY,get tour(){return tour},get fly(){return fly},get live(){return live},hgt,LM,setT(h,day){live=false;simOff=dayStart(day||Date.now())+h*36e5-Date.now()},settle(v){fly=null;cam.position.copy(posOf(v));ctl.target.copy(v.t);cam.lookAt(v.t);cam.updateMatrixWorld();applyTime(now());const f=v3.copy(ctl.target).lerp(cam.position,.35).clone();for(let i=0;i<400&&stream(f,Math.max(0,cam.position.y-hgt(cam.position.x,cam.position.z)));i++);shadows(true);last=performance.now();frame(last+16)},V,near,stop(){renderer.setAnimationLoop(null)}}}
 applyTime(now());{const f=v3.copy(ctl.target).clone();for(let i=0;i<14;i++)stream(f,60)}
-say('Opening the village',98);await breathe();frame(performance.now());first=false;
+await ready(q=>say('Painting walls, trees and people',92+q*6));say('Opening the village',98);await breathe();frame(performance.now());first=false;
 $('load').style.opacity=0;setTimeout(()=>$('load').remove(),950);
 if(!window.__r)renderer.setAnimationLoop(frame);
 window.__ready=true;ctl.listenToKeyEvents(canvas);ctl.keyPanSpeed=22;
